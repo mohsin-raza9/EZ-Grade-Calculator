@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Inter } from 'next/font/google';
-import { GradeTools, GpaTools } from './Tools';
+import { GradeReport, GradeTools, GpaTools } from './Tools';
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -69,7 +69,7 @@ const blankCourses = () => [1, 2, 3, 4].map(newCourse);
 const card =
   'min-w-0 rounded-2xl border border-[#e3e5dc] bg-white p-5 sm:p-6';
 const field =
-  'h-12 w-full min-w-0 rounded-lg border bg-[#fafaf7] px-3 text-sm text-[#1a2b24] placeholder:text-[#7b867f] focus:border-[#1f5a43] focus:outline-none focus:ring-2 focus:ring-[#1f5a43]/20';
+  'h-12 w-full min-w-0 rounded-lg border bg-[#fafaf7] px-3 text-base text-[#1a2b24] sm:text-sm placeholder:text-[#7b867f] focus:border-[#1f5a43] focus:outline-none focus:ring-2 focus:ring-[#1f5a43]/20';
 const normalBorder = 'border-[#e0e3db]';
 const errorBorder = 'border-red-600';
 const outlineBtn =
@@ -79,7 +79,7 @@ const softBtn =
 const columnLabel =
   'text-[11px] font-semibold uppercase tracking-wider text-[#59675f]';
 const twoColumns =
-  'grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_390px]';
+  'grid gap-5 lg:grid-cols-[minmax(0,1fr)_390px]';
 
 /* ---------- Hooks ---------- */
 
@@ -527,7 +527,7 @@ function GradeCalculator() {
   const isBad = (row, key) => problem?.id === row.id && problem.key === key;
   const allOn = rows.every((row) => row.on !== false);
   const plan = planTarget(stale ? null : result, target, remaining);
-  const letter = result ? letterOf(result.average) : null;
+  
 
   const columns =
     mode === 'points'
@@ -689,64 +689,14 @@ function GradeCalculator() {
           </div>
         </form>
 
-        <div ref={resultRef} className="flex min-w-0 flex-col gap-5">
-          <ResultPanel
-            title={
-              result?.weighted ? 'Current weighted grade' : 'Current average grade'
-            }
-            value={result ? fmt(result.average) : '–'}
-            suffix={result ? '%' : ''}
-            stale={stale}
-            text={
-              result
-                ? `Based on ${plural(result.count, 'graded assignment')}`
-                : 'Enter your grades, then press Calculate.'
-            }
-          >
-            <div className="mt-5 border-t border-white/15 pt-4">
-              <p className="flex items-center justify-between text-sm font-semibold">
-                Letter grade
-                <span className="text-2xl text-[#d9f7a1]">{letter ?? '–'}</span>
-              </p>
-              <div className="mt-3 grid grid-cols-4 gap-1.5 text-center">
-                {GRADE_SCALE.map(([name, , range]) => (
-                  <div
-                    key={name}
-                    className={`rounded-lg py-2 ${
-                      letter === name
-                        ? 'bg-[#d9f7a1] text-[#1b362d]'
-                        : 'bg-white/10 text-[#cbd7cf]'
-                    }`}
-                  >
-                    <strong className="block text-sm">{name}</strong>
-                    <span className="text-[10px]">{range}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {result?.weighted && (
-              <div className="mt-5 border-t border-white/15 pt-4">
-                <p className="text-sm font-semibold">Course weight</p>
-                <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/20">
-                  <div
-                    className="h-full rounded-full bg-[#d9f7a1] transition-all"
-                    style={{ width: `${Math.min(100, result.total)}%` }}
-                  />
-                </div>
-                <div className="mt-3 flex justify-between text-xs">
-                  <span className="font-semibold text-[#d9f7a1]">
-                    {fmt(result.total)}% graded
-                  </span>
-                  <span className="text-[#cbd7cf]">
-                    {result.total > 100
-                      ? `${fmt(result.total - 100)}% over`
-                      : `${fmt(100 - result.total)}% remaining`}
-                  </span>
-                </div>
-              </div>
-            )}
-          </ResultPanel>
+        <div ref={resultRef} className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-5 lg:self-start">
+         <GradeReport
+  result={result}
+  rows={rows}
+  mode={mode}
+  scale={GRADE_SCALE}
+  stale={stale}
+/>
 
           <section className={card}>
             <div className="flex items-center gap-3">
