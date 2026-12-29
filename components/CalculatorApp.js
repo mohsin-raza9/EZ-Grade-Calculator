@@ -23,18 +23,18 @@ const LETTERS = {
 };
 
 const GRADE_SCALE = [
-  ['A', 93, '93+'],
-  ['A-', 90, '90+'],
-  ['B+', 87, '87+'],
-  ['B', 83, '83+'],
-  ['B-', 80, '80+'],
-  ['C+', 77, '77+'],
-  ['C', 73, '73+'],
-  ['C-', 70, '70+'],
-  ['D+', 67, '67+'],
-  ['D', 63, '63+'],
-  ['D-', 60, '60+'],
-  ['F', 0, '<60'],
+  ['A', 93],
+  ['A-', 90],
+  ['B+', 87],
+  ['B', 83],
+  ['B-', 80],
+  ['C+', 77],
+  ['C', 73],
+  ['C-', 70],
+  ['D+', 67],
+  ['D', 63],
+  ['D-', 60],
+  ['F', 0],
 ];
 
 const num = (v) => (v === '' || v == null ? null : Number(v));
@@ -67,19 +67,18 @@ const blankCourses = () => [1, 2, 3, 4].map(newCourse);
 /* ---------- Styles ---------- */
 
 const card =
-  'min-w-0 rounded-2xl border border-[#e3e5dc] bg-white p-5 sm:p-6';
+  'min-w-0 rounded-2xl border border-[#e3e5dc] bg-white p-4 sm:p-6';
 const field =
-  'h-12 w-full min-w-0 rounded-lg border bg-[#fafaf7] px-3 text-base text-[#1a2b24] sm:text-sm placeholder:text-[#7b867f] focus:border-[#1f5a43] focus:outline-none focus:ring-2 focus:ring-[#1f5a43]/20';
+  'h-12 w-full min-w-0 rounded-lg border bg-[#fafaf7] px-3 text-base text-[#1a2b24] placeholder:text-[#7b867f] focus:border-[#1f5a43] focus:outline-none focus:ring-2 focus:ring-[#1f5a43]/20 sm:text-sm';
 const normalBorder = 'border-[#e0e3db]';
 const errorBorder = 'border-red-600';
 const outlineBtn =
   'inline-flex h-11 items-center gap-2 rounded-lg border border-[#e0e3db] bg-white px-4 text-sm font-medium text-[#1a2b24] hover:bg-[#fafaf7]';
 const softBtn =
-  'inline-flex h-9 items-center gap-2 rounded-lg bg-[#e8f0e7] px-3 text-sm font-semibold text-[#1f5a43] hover:bg-[#dce9db]';
+  'inline-flex h-10 items-center gap-2 rounded-lg bg-[#e8f0e7] px-3 text-sm font-semibold text-[#1f5a43] hover:bg-[#dce9db]';
 const columnLabel =
   'text-[11px] font-semibold uppercase tracking-wider text-[#59675f]';
-const twoColumns =
-  'grid gap-5 lg:grid-cols-[minmax(0,1fr)_390px]';
+const twoColumns = 'grid gap-5 lg:grid-cols-[minmax(0,1fr)_390px]';
 
 /* ---------- Hooks ---------- */
 
@@ -131,7 +130,15 @@ function useCalculator(key, data, calculate, summarize) {
     setHistory((old) =>
       old[0] && same(old[0].data, data) ? old : [item, ...old].slice(0, 20)
     );
-    resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+    // On small screens the result is below the form, so move to it.
+    if (window.innerWidth < 1024)
+      resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const openResult = (saved) => {
+    setShown(saved);
+    resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   return {
@@ -139,7 +146,8 @@ function useCalculator(key, data, calculate, summarize) {
     problem,
     stale: Boolean(result) && !current,
     submit,
-    setShown,
+    clear: () => setShown(null),
+    openResult,
     history,
     setHistory,
     resultRef,
@@ -234,7 +242,7 @@ function Segmented({ label, options, value, onChange }) {
             type="button"
             aria-pressed={value === id}
             onClick={() => onChange(id)}
-            className={`rounded-md px-3 py-1.5 text-sm ${
+            className={`rounded-md px-3 py-2 text-sm ${
               value === id
                 ? 'bg-white font-semibold text-[#1f5a43] shadow-sm'
                 : 'text-[#59675f]'
@@ -282,7 +290,10 @@ function CalculateButton({ children, problem }) {
 
 function ResultPanel({ title, value, suffix, text, stale, children }) {
   return (
-    <div aria-live="polite" className="rounded-2xl bg-[#1b362d] p-6 text-white">
+    <div
+      aria-live="polite"
+      className="h-full rounded-2xl bg-[#1b362d] p-5 text-white sm:p-6"
+    >
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-[11px] font-semibold uppercase tracking-widest text-[#d5dfd8]">
           {title}
@@ -312,7 +323,7 @@ function ResultPanel({ title, value, suffix, text, stale, children }) {
 
 function History({ items, setItems, onOpen }) {
   return (
-    <section className={`${card} mt-5`}>
+    <section className={`${card} mt-5 print:hidden`}>
       <div className="flex items-center justify-between gap-4">
         <div>
           <h2 className="text-lg font-bold">Calculation history</h2>
@@ -340,11 +351,14 @@ function History({ items, setItems, onOpen }) {
       ) : (
         <ul className="mt-4 max-h-96 divide-y divide-[#e3e5dc] overflow-y-auto">
           {items.map((item) => (
-            <li key={item.id} className="flex items-center gap-4 py-3">
+            <li
+              key={item.id}
+              className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3"
+            >
               <strong className="min-w-20 text-xl text-[#1f5a43]">
                 {item.value}
               </strong>
-              <div className="min-w-0 flex-1">
+              <div className="min-w-36 flex-1">
                 <p className="text-sm font-semibold">{item.note}</p>
                 <p className="text-xs text-[#66736c]">
                   {new Date(item.date).toLocaleString()}
@@ -428,7 +442,7 @@ function calculateGrade({ rows, mode }) {
 }
 
 const summarizeGrade = (result) => ({
-  value: `${fmt(result.average)}%`,
+  value: `${fmt(result.average, 2)}%`,
   note: `Grade ${letterOf(result.average)} · ${plural(
     result.count,
     'assignment'
@@ -451,7 +465,7 @@ function planTarget(result, target, remainingInput) {
       ? { label: 'Target reached', value: '✓', text: 'All course work is graded' }
       : {
           label: 'Below target',
-          value: `−${fmt(-difference)}%`,
+          value: `−${fmt(-difference, 2)}%`,
           text: 'No course weight remains',
           high: true,
         };
@@ -462,17 +476,16 @@ function planTarget(result, target, remainingInput) {
   if (remaining <= 0 || remaining > 100)
     return empty('Remaining weight must be above 0 and at most 100');
 
-  const need =
-    (goal * 100 - result.average * (100 - remaining)) / remaining;
+  const need = (goal * 100 - result.average * (100 - remaining)) / remaining;
   if (need <= 0)
     return { label: 'Average needed', value: '0%', text: 'Target already secured' };
   return {
     label: 'Average needed',
-    value: `${fmt(need)}%`,
+    value: `${fmt(need, 2)}%`,
     text:
       need > 100
         ? 'Not reachable without extra credit'
-        : `On the remaining ${fmt(remaining)}%`,
+        : `On the remaining ${fmt(remaining, 2)}%`,
     high: need > 100,
   };
 }
@@ -485,7 +498,8 @@ function GradeCalculator() {
   const [previous, setPrevious] = useState(null);
 
   const {
-    result, problem, stale, submit, setShown, history, setHistory, resultRef,
+    result, problem, stale, submit, clear, openResult, history, setHistory,
+    resultRef,
   } = useCalculator('grade', { rows, mode }, calculateGrade, summarizeGrade);
 
   const editRows = (next) => {
@@ -500,14 +514,14 @@ function GradeCalculator() {
     remember();
     setRows(exampleRows());
     setTarget('90');
-    setShown(null);
+    clear();
   };
   const reset = () => {
     remember();
     setRows(blankRows());
     setTarget('');
     setRemaining('');
-    setShown(null);
+    clear();
   };
   const undo = () => {
     setRows(previous.rows);
@@ -520,14 +534,18 @@ function GradeCalculator() {
     remember();
     setRows(data.rows);
     setMode(data.mode);
-    setShown(data);
-    resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    openResult(data);
   };
 
   const isBad = (row, key) => problem?.id === row.id && problem.key === key;
   const allOn = rows.every((row) => row.on !== false);
-  const plan = planTarget(stale ? null : result, target, remaining);
-  
+  const freshResult = stale ? null : result;
+  const plan = planTarget(freshResult, target, remaining);
+  const place = !result
+    ? { form: 'lg:row-span-2', report: '', planner: 'lg:col-start-2' }
+    : result.weighted && result.total < 99.999
+    ? { form: '', report: 'lg:row-span-2', planner: 'lg:col-start-1' }
+    : { form: '', report: '', planner: 'lg:col-span-2' };
 
   const columns =
     mode === 'points'
@@ -537,8 +555,8 @@ function GradeCalculator() {
 
   return (
     <>
-      <div className={twoColumns}>
-        <form noValidate onSubmit={submit} className={card}>
+      <div className={`${twoColumns} lg:grid-rows-[auto_1fr]`}>
+        <form noValidate onSubmit={submit} className={`${card} lg:col-start-1 lg:row-start-1 ${place.form}`}>
           <div className="flex items-start justify-between gap-4">
             <div>
               <h2 className="text-2xl font-bold tracking-tight">Assignments</h2>
@@ -603,7 +621,7 @@ function GradeCalculator() {
                   aria-label={`Include assignment ${i + 1}`}
                   checked={row.on !== false}
                   onChange={(e) => setRow(row.id, { on: e.target.checked })}
-                  className="mx-auto h-4 w-4 accent-[#1f5a43]"
+                  className="mx-auto h-5 w-5 accent-[#1f5a43] sm:h-4 sm:w-4"
                 />
                 <input
                   aria-label={`Assignment ${i + 1} name`}
@@ -626,7 +644,7 @@ function GradeCalculator() {
                 {mode === 'letters' && (
                   <LetterField
                     value={row.letter}
-                    onChange={(value) => setRow(row.id, { letter: value })}
+                    onChange={(letter) => setRow(row.id, { letter })}
                   />
                 )}
                 {mode === 'points' && (
@@ -674,7 +692,7 @@ function GradeCalculator() {
 
           <CalculateButton problem={problem}>Calculate grade</CalculateButton>
 
-          <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-[#e3e5dc] pt-5">
+          <div className="mt-4 flex flex-wrap items-center gap-3">
             <button type="button" onClick={reset} className={outlineBtn}>
               <Icon name="reset" size={14} /> Reset
             </button>
@@ -689,82 +707,87 @@ function GradeCalculator() {
           </div>
         </form>
 
-        <div ref={resultRef} className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-5 lg:self-start">
-         <GradeReport
-  result={result}
-  rows={rows}
-  mode={mode}
-  scale={GRADE_SCALE}
-  stale={stale}
-/>
+        <div
+          ref={resultRef}
+          className={`min-w-0 scroll-mt-4 lg:col-start-2 lg:row-start-1 ${place.report}`}
+        >
+          <GradeReport
+            result={result}
+            rows={rows}
+            mode={mode}
+            scale={GRADE_SCALE}
+            stale={stale}
+          />
+        </div>
 
-          <section className={card}>
-            <div className="flex items-center gap-3">
-              <span className="rounded-lg bg-[#e8f0e7] p-2 text-[#1f5a43]">
-                <Icon name="target" />
-              </span>
+        <section className={`${card} flex flex-col lg:row-start-2 ${place.planner}`}>
+          <div className="flex items-center gap-3">
+            <span className="rounded-lg bg-[#e8f0e7] p-2 text-[#1f5a43]">
+              <Icon name="target" />
+            </span>
+            <div>
               <h2 className="text-lg font-bold">Target planner</h2>
+              <p className="text-sm text-[#66736c]">
+                See what you need on your remaining work.
+              </p>
             </div>
-            <p className="mt-3 text-sm text-[#66736c]">
-              See what you need on your remaining work.
-            </p>
+          </div>
+          <div className="mt-4 flex items-center justify-between gap-4">
+            <span className="text-sm font-semibold">Target final grade</span>
+            <div className="w-28 shrink-0">
+              <NumberField
+                label="Target final grade"
+                suffix="%"
+                value={target}
+                onChange={(value) => {
+                  setTarget(value);
+                  setPrevious(null);
+                }}
+              />
+            </div>
+          </div>
+          {result && !result.weighted && (
             <div className="mt-3 flex items-center justify-between gap-4">
-              <span className="text-sm font-semibold">Target final grade</span>
-              <div className="w-24 shrink-0">
+              <span className="text-sm font-semibold">
+                Remaining course weight
+              </span>
+              <div className="w-28 shrink-0">
                 <NumberField
-                  label="Target final grade"
+                  label="Remaining course weight"
+                  placeholder="40"
                   suffix="%"
-                  value={target}
+                  value={remaining}
                   onChange={(value) => {
-                    setTarget(value);
+                    setRemaining(value);
                     setPrevious(null);
                   }}
                 />
               </div>
             </div>
-            {result && !result.weighted && (
-              <div className="mt-3 flex items-center justify-between gap-4">
-                <span className="text-sm font-semibold">
-                  Remaining course weight
-                </span>
-                <div className="w-24 shrink-0">
-                  <NumberField
-                    label="Remaining course weight"
-                    placeholder="40"
-                    suffix="%"
-                    value={remaining}
-                    onChange={(value) => {
-                      setRemaining(value);
-                      setPrevious(null);
-                    }}
-                  />
-                </div>
-              </div>
-            )}
-            <div
-              aria-live="polite"
-              className="mt-4 flex items-center justify-between gap-3 rounded-lg bg-[#e8f0e7] p-4"
-            >
-              <div>
-                <p className="text-sm font-semibold text-[#1f5a43]">
-                  {plan.label}
-                </p>
-                <p className="mt-1 text-xs text-[#59675f]">{plan.text}</p>
-              </div>
-              <strong
-                className={`shrink-0 text-2xl ${
-                  plan.high ? 'text-red-700' : 'text-[#1f5a43]'
-                }`}
-              >
-                {plan.value}
-              </strong>
+          )}
+          <div
+            aria-live="polite"
+            className="mt-4 flex max-h-36 grow items-center justify-between gap-3 rounded-lg bg-[#e8f0e7] p-4"
+          >
+            <div>
+              <p className="text-sm font-semibold text-[#1f5a43]">
+                {plan.label}
+              </p>
+              <p className="mt-1 text-xs text-[#59675f]">{plan.text}</p>
             </div>
-          </section>
-        </div>
+            <strong
+              className={`shrink-0 text-2xl ${
+                plan.high ? 'text-red-700' : 'text-[#1f5a43]'
+              }`}
+            >
+              {plan.value}
+            </strong>
+          </div>
+        </section>
       </div>
 
       <GradeTools
-        result={stale ? null : result}
+        result={freshResult}
         rows={rows}
         mode={mode}
         scale={GRADE_SCALE}
@@ -823,7 +846,8 @@ function FinalCalculator() {
   const [values, setValues] = useSaved('final-data', EMPTY_FINAL);
 
   const {
-    result, problem, stale, submit, setShown, history, setHistory, resultRef,
+    result, problem, stale, submit, clear, openResult, history, setHistory,
+    resultRef,
   } = useCalculator('final', { mode, values }, calculateFinal, summarizeFinal);
 
   const fields = [
@@ -890,7 +914,7 @@ function FinalCalculator() {
             type="button"
             onClick={() => {
               setValues(EMPTY_FINAL);
-              setShown(null);
+              clear();
             }}
             className={`${outlineBtn} mt-4`}
           >
@@ -898,7 +922,7 @@ function FinalCalculator() {
           </button>
         </form>
 
-        <div ref={resultRef}>
+        <div ref={resultRef} className="min-w-0 scroll-mt-4">
           <ResultPanel
             title="Score needed on final"
             value={result ? fmt(Math.max(0, result.points), 2) : '–'}
@@ -924,7 +948,7 @@ function FinalCalculator() {
         onOpen={(data) => {
           setMode(data.mode);
           setValues(data.values);
-          setShown(data);
+          openResult(data);
         }}
       />
     </>
@@ -978,7 +1002,8 @@ function GpaCalculator({ initialLevel = 'college' }) {
   const highSchool = level === 'high';
 
   const {
-    result, problem, stale, submit, setShown, history, setHistory, resultRef,
+    result, problem, stale, submit, clear, openResult, history, setHistory,
+    resultRef,
   } = useCalculator(
     `gpa-${initialLevel}`,
     { level, courses },
@@ -1088,7 +1113,7 @@ function GpaCalculator({ initialLevel = 'college' }) {
             type="button"
             onClick={() => {
               setCourses(blankCourses());
-              setShown(null);
+              clear();
             }}
             className={`${outlineBtn} mt-4`}
           >
@@ -1096,7 +1121,7 @@ function GpaCalculator({ initialLevel = 'college' }) {
           </button>
         </form>
 
-        <div ref={resultRef}>
+        <div ref={resultRef} className="min-w-0 scroll-mt-4">
           <ResultPanel
             title={highSchool ? 'Unweighted GPA' : 'Your GPA'}
             value={result ? result.plain.toFixed(2) : '–'}
@@ -1126,7 +1151,7 @@ function GpaCalculator({ initialLevel = 'college' }) {
         onOpen={(data) => {
           setLevel(data.level);
           setCourses(data.courses);
-          setShown(data);
+          openResult(data);
         }}
       />
     </>
@@ -1174,11 +1199,11 @@ export default function CalculatorApp({ page, heading, intro, children }) {
         </div>
       </header>
 
-      <main className={`${container} py-10`}>
+      <main className={`${container} py-7 sm:py-10`}>
         <h1 className="text-4xl font-bold tracking-tighter sm:text-6xl">
           {heading}
         </h1>
-        <p className="mb-7 mt-4 text-[#59675f]">{intro}</p>
+        <p className="mb-6 mt-3 text-[#59675f] sm:mb-7 sm:mt-4">{intro}</p>
 
         {page === 'grade' && <GradeCalculator />}
         {page === 'final' && <FinalCalculator />}
