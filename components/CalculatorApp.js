@@ -1,18 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
-import { Inter } from 'next/font/google';
 import { GradeReport, GradeTools, GpaTools } from './Tools';
-
-const inter = Inter({ subsets: ['latin'] });
-
-const NAV = [
-  ['grade', '/', 'Grade'],
-  ['final', '/final-grade-calculator', 'Final exam'],
-  ['gpa', '/gpa-calculator', 'College GPA'],
-  ['high', '/high-school-gpa-calculator', 'High school GPA'],
-];
 
 const LETTERS = {
   'A+': [98, 4.0], A: [95, 4.0], 'A-': [91, 3.7],
@@ -1160,67 +1149,13 @@ function GpaCalculator({ initialLevel = 'college' }) {
 
 /* ---------- Page ---------- */
 
-export default function CalculatorApp({ page, heading, intro, children }) {
-  const container = 'mx-auto w-full max-w-[1120px] px-4 sm:px-6';
-
+export default function CalculatorApp({ page }) {
   return (
-    <div
-      className={`${inter.className} min-h-screen bg-[#f8f6ed] text-[#1a2b24] antialiased`}
-    >
-      <header className="border-b border-[#e3e5dc]">
-        <div
-          className={`${container} flex flex-wrap items-center justify-between gap-3 py-3`}
-        >
-          <Link href="/" className="flex items-center gap-3">
-            <span
-              aria-hidden="true"
-              className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#1b362d] text-sm font-bold text-[#d9f7a1]"
-            >
-              +=
-            </span>
-            <span className="text-lg font-bold tracking-tight">gradebench</span>
-          </Link>
-          <nav aria-label="Calculators" className="flex flex-wrap gap-1 text-sm">
-            {NAV.map(([id, href, label]) => (
-              <Link
-                key={id}
-                href={href}
-                aria-current={page === id ? 'page' : undefined}
-                className={`rounded-md px-3 py-2 ${
-                  page === id
-                    ? 'bg-[#e8f0e7] font-semibold text-[#1f5a43]'
-                    : 'text-[#59675f] hover:text-[#1a2b24]'
-                }`}
-              >
-                {label}
-              </Link>
-            ))}
-          </nav>
-        </div>
-      </header>
-
-      <main className={`${container} py-7 sm:py-10`}>
-        <h1 className="text-4xl font-bold tracking-tighter sm:text-6xl">
-          {heading}
-        </h1>
-        <p className="mb-6 mt-3 text-[#59675f] sm:mb-7 sm:mt-4">{intro}</p>
-
-        {page === 'grade' && <GradeCalculator />}
-        {page === 'final' && <FinalCalculator />}
-        {page === 'gpa' && <GpaCalculator key="college" />}
-        {page === 'high' && <GpaCalculator key="high" initialLevel="high" />}
-
-        {children}
-      </main>
-
-      <footer className="border-t border-[#e3e5dc]">
-        <div
-          className={`${container} flex flex-wrap justify-between gap-2 py-5 text-xs text-[#59675f]`}
-        >
-          <strong className="text-[#1f5a43]">gradebench</strong>
-          <span>Grading scales vary by school. Check your course syllabus.</span>
-        </div>
-      </footer>
-    </div>
+    <>
+      {page === 'grade' && <GradeCalculator />}
+      {page === 'final' && <FinalCalculator />}
+      {page === 'gpa' && <GpaCalculator key="college" />}
+      {page === 'high' && <GpaCalculator key="high" initialLevel="high" />}
+    </>
   );
 }
